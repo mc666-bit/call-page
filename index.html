@@ -18,16 +18,24 @@ a.call:active{background:#116b33}
 <a class="call" id="call" href="#">
   <div class="ic">📞</div>
   <div class="num" id="num">—</div>
-  <div class="go" id="go">화면 아무 곳이나 누르세요</div>
+  <div class="go" id="go">통화 창이 안 뜨면 화면을 누르세요</div>
   <div class="hint">통화가 끝나면 Claude 앱으로 돌아가 배달을 이어 가세요.<br>번호는 이 휴대폰 밖으로 보내지 않아요.</div>
 </a>
 <script>
 {
-  // No automatic dialing: newer iPhones block calls a page starts on its own and add an extra prompt.
   const d=(location.hash.slice(1).match(/^\+?[0-9]{3,15}$/)||[])[0];
   const fmt=x=>x.length===11?x.replace(/(\d{3})(\d{4})(\d{4})/,"$1-$2-$3"):x.length===10?x.replace(/(\d{2,3})(\d{3,4})(\d{4})/,"$1-$2-$3"):x;
   const a=document.getElementById("call");
-  if(d){document.getElementById("num").textContent=fmt(d);a.href="tel:"+d}
+  if(d){document.getElementById("num").textContent=fmt(d);a.href="tel:"+d;
+    // Ask the phone for its call confirmation as soon as the page opens. If the phone refuses
+    // (some iPhones block calls a page starts by itself), one tap anywhere on the screen still works.
+    // Skip it when the same number was dialed from this tab in the last 2 minutes, so coming back
+    // to the tab after a call does not pop the confirmation again.
+    let recent=false;
+    try{const v=JSON.parse(sessionStorage.getItem("dialed")||"null");recent=!!v&&v.d===d&&Date.now()-v.t<120000;
+        sessionStorage.setItem("dialed",JSON.stringify({d,t:Date.now()}))}catch(e){}
+    if(!recent) location.href="tel:"+d;
+  }
   else{document.body.className="err";a.removeAttribute("href");document.getElementById("num").textContent="번호 없음";document.getElementById("go").textContent="현장 페이지에서 다시 눌러 주세요"}
 }
 </script>
