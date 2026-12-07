@@ -13,13 +13,17 @@ p{color:#5f5f66;font-size:14.5px;margin:14px 0 0}
 <div id="lab" style="font-weight:700;color:#5f5f66">전화 걸기</div>
 <div class="num" id="num">—</div>
 <a class="call" id="call" href="#">📞 전화 걸기</a>
-<p>통화가 끝나면 Claude 앱으로 돌아가 배달을 이어 가세요.<br>번호는 이 휴대폰 밖으로 보내지 않아요.</p>
+<p>통화 확인 창이 바로 뜨지 않으면 위 버튼을 누르세요.<br>통화가 끝나면 Claude 앱으로 돌아가 배달을 이어 가세요.<br>번호는 이 휴대폰 밖으로 보내지 않아요.</p>
 </main>
 <script>
 {
   const d=(location.hash.slice(1).match(/^\+?[0-9]{3,15}$/)||[])[0];
   const fmt=x=>x.length===11?x.replace(/(\d{3})(\d{4})(\d{4})/,"$1-$2-$3"):x.length===10?x.replace(/(\d{2,3})(\d{3,4})(\d{4})/,"$1-$2-$3"):x;
-  if(d){document.getElementById("num").textContent=fmt(d);document.getElementById("call").href="tel:"+d;}
+  if(d){document.getElementById("num").textContent=fmt(d);document.getElementById("call").href="tel:"+d;
+    // Go straight to the phone's call confirmation once per opened link; a reload of the same tab does not re-dial.
+    let seen=false;try{seen=sessionStorage.getItem("dialed")===d;sessionStorage.setItem("dialed",d)}catch(e){}
+    if(!seen) setTimeout(()=>{location.href="tel:"+d},250);
+  }
   else{document.getElementById("num").textContent="번호 없음";document.getElementById("num").className="num err";document.getElementById("call").style.display="none";}
 }
 </script>
